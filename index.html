@@ -1,17 +1,184 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pkgcheck: is your AI-written dependency list real and current?</title>
-<meta name="description" content="Paste package.json or requirements.txt. Finds hallucinated packages, deprecated versions and major versions your AI assistant may not know. Runs in your browser. No upload, no signup.">
-<style>body{font:16px/1.5 system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;color:#111}textarea{width:100%;height:170px;font:13px monospace}button{padding:.5rem 1rem;font-size:1rem;cursor:pointer}
-.r{border-left:4px solid #ccc;padding:.3rem .7rem;margin:.5rem 0}.bad{border-color:#d33;background:#fff4f4}.ok{border-color:#2a2}small{color:#555}code{background:#eee;padding:0 3px}</style></head><body>
-<h1>pkgcheck</h1>
-<p>AI assistants invent package names and use APIs from old versions. Paste your <code>package.json</code> or <code>requirements.txt</code>. Everything runs in your browser and only asks the public npm and PyPI registries. No upload, no signup.</p>
-<textarea id="in" placeholder='{"dependencies":{"react":"^16.8.0","request":"2.88.2"}}'></textarea><br>
-<button id="go">Check</button> <small id="st"></small><div id="out"></div>
-<p><small>For agents: <a href="llms.txt">llms.txt</a>. CLI: <code>node cli.mjs package.json --json</code>. Open source, built with AI help, by Kumar Miskin.</small></p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pkgcheck: are your AI-suggested packages real and current?</title>
+<meta name="description" content="Drop a package.json or requirements.txt. Finds invented packages, deprecated versions and major versions your AI assistant may not know. Runs in your browser. No upload, no signup.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235a4bdb'/%3E%3Cpath d='M9 17l5 5 9-12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/83afe278b6a6bb3c-s.p.2bn3s6zvc0dyp.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:100 800;font-display:swap;src:url(fonts/70bc3e132a0a741e-s.p.3t6q91iet4nsy.woff2) format("woff2")}
+:root{--bg:#f7f7f8;--bg-soft:#fff;--surface:#fff;--surface-2:#f1f1f4;--text:#101014;--muted:#5f6068;--border:#1010141a;--border-strong:#10101438;--accent:#5a4bdb;--accent-strong:#4a3cc4;--accent-soft:#5a4bdb17;--accent-contrast:#fff;--shadow:0 20px 60px #1010141f;--bad:#c2362b;--bad-soft:#c2362b12;--ok:#1f8a4c;--ok-soft:#1f8a4c12;--warn:#a96a00;--warn-soft:#a96a0014;--nav-bg:#f7f7f8c7;
+--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b0b10;--bg-soft:#10101a;--surface:#14141f;--surface-2:#1a1a28;--text:#edeef2;--muted:#9a9ba8;--border:#ffffff17;--border-strong:#ffffff29;--accent:#8f82ff;--accent-strong:#a89dff;--accent-soft:#8f82ff1f;--accent-contrast:#0b0b10;--shadow:0 20px 60px #00000073;--bad:#ff7a6e;--bad-soft:#ff7a6e17;--ok:#5fd38d;--ok-soft:#5fd38d14;--warn:#f0b75a;--warn-soft:#f0b75a14;--nav-bg:#0b0b10b8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b10;--bg-soft:#10101a;--surface:#14141f;--surface-2:#1a1a28;--text:#edeef2;--muted:#9a9ba8;--border:#ffffff17;--border-strong:#ffffff29;--accent:#8f82ff;--accent-strong:#a89dff;--accent-soft:#8f82ff1f;--accent-contrast:#0b0b10;--shadow:0 20px 60px #00000073;--bad:#ff7a6e;--bad-soft:#ff7a6e17;--ok:#5fd38d;--ok-soft:#5fd38d14;--warn:#f0b75a;--warn-soft:#f0b75a14;--nav-bg:#0b0b10b8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-strong)}code,pre,.mono{font-family:var(--mono)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;font:700 14px var(--mono);text-decoration:none}
+.brand{font:600 15px var(--mono);color:var(--text);text-decoration:none}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-strong);border-radius:999px;padding:8px 16px;font:600 14px var(--sans);color:var(--text);text-decoration:none;background:transparent;cursor:pointer}
+.pill:hover{border-color:var(--accent)}
+.pill.accent{color:var(--accent-strong)}
+.icon{width:38px;height:38px;padding:0;justify-content:center}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.hero{padding:64px 0 28px}
+h1{font-size:clamp(40px,7vw,68px);line-height:1.05;letter-spacing:-.03em;margin:14px 0 14px;font-weight:800}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{font-size:clamp(18px,2.4vw,22px);color:var(--muted);max-width:640px;margin:0 0 6px}
+.drop{position:relative;margin-top:28px;background:var(--surface);border:2px dashed var(--border-strong);border-radius:20px;padding:22px;box-shadow:var(--shadow);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.chip{font:500 12px var(--mono);border:1px solid var(--border-strong);border-radius:8px;padding:3px 9px;background:var(--bg-soft);color:var(--muted)}
+.chip.live{color:var(--ok);border-color:var(--ok)}
+textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--border);border-radius:12px;background:var(--bg-soft);color:var(--text);padding:14px;font:14px/1.5 var(--mono)}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{border:0;border-radius:999px;padding:12px 24px;font:600 16px var(--sans);cursor:pointer;background:var(--accent);color:var(--accent-contrast);box-shadow:0 8px 24px var(--accent-soft)}
+.btn:hover{box-shadow:0 12px 32px var(--accent-soft)}.btn:disabled{opacity:.6;cursor:wait}
+.ghost{background:transparent;color:var(--text);border:1px solid var(--border-strong);box-shadow:none}
+.ghost:hover{border-color:var(--accent);box-shadow:none}
+.hint{color:var(--muted);font-size:13px}
+kbd{font:500 12px var(--mono);border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--bg-soft)}
+#results{margin:26px 0 8px}
+.sum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.sum b{font-size:20px}
+.tag{font:600 12px var(--mono);border-radius:999px;padding:3px 10px}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.card{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border-strong);border-radius:14px;padding:14px 16px;margin:10px 0}
+.card.bad{border-left-color:var(--bad)}.card.warn{border-left-color:var(--warn)}.card.ok{border-left-color:var(--ok)}
+.card .name{font:600 15px var(--mono);word-break:break-all}
+.card .meta{color:var(--muted);font:12px var(--mono);text-align:right}
+.card ul{grid-column:1/-1;margin:6px 0 0;padding-left:18px;color:var(--text)}
+.card li{margin:2px 0;overflow-wrap:anywhere}.card{min-width:0}html,body{overflow-x:hidden}
+section{padding:46px 0 0}
+h2{font-size:28px;letter-spacing:-.02em;margin:8px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.box h3{margin:0 0 6px;font-size:17px}.box p{margin:0;color:var(--muted);font-size:15px}
+.num{font:700 13px var(--mono);color:var(--accent);margin-bottom:8px}
+pre{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;font-size:13px;line-height:1.55;margin:10px 0}
+.limits li{color:var(--muted);margin:6px 0}
+footer{margin-top:64px;border-top:1px solid var(--border);padding:26px 0 44px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+@media(max-width:560px){.wrap{padding:0 16px}.hero{padding-top:40px}.drop{padding:14px}.card{grid-template-columns:1fr}.card .meta{text-align:left}nav .pill.hide{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="https://kumar-miskin.github.io/" title="Kumar Miskin">KM</a>
+  <a class="brand" href="./">pkgcheck</a>
+  <span class="spacer"></span>
+  <a class="pill hide" href="#agents">For agents</a>
+  <a class="pill accent" href="https://github.com/kumar-miskin/pkgcheck">GitHub</a>
+  <button class="pill icon" id="theme" aria-label="Toggle theme" title="Toggle theme">&#9680;</button>
+</div></nav>
+
+<main class="wrap">
+<header class="hero">
+  <div class="eyebrow">Free &middot; No signup &middot; Runs in your browser</div>
+  <h1>Did your AI invent <em>that package?</em></h1>
+  <p class="sub">Drop a package.json or requirements.txt. Get a plain answer on what does not exist, what is deprecated, and what is several major versions behind.</p>
+
+  <div class="drop" id="drop">
+    <div class="drop-top">
+      <span class="chip">package.json</span><span class="chip">requirements.txt</span>
+      <span class="chip live">nothing leaves this device</span>
+    </div>
+    <textarea id="in" spellcheck="false" aria-label="Paste package.json or requirements.txt" placeholder="Drop a file here, or paste its contents.&#10;&#10;{ &quot;dependencies&quot;: { &quot;react&quot;: &quot;^16.8.0&quot;, &quot;request&quot;: &quot;2.88.2&quot; } }"></textarea>
+    <div class="actions">
+      <button class="btn" id="go">Check packages</button>
+      <button class="btn ghost" id="pick">Choose file</button>
+      <button class="btn ghost" id="ex1">Try an npm example</button>
+      <button class="btn ghost" id="ex2">Try a Python example</button>
+      <input type="file" id="file" accept=".json,.txt,text/plain,application/json" hidden>
+    </div>
+    <p class="hint" style="margin:12px 0 0">Tip: press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to check. Only the public npm and PyPI registries are contacted, and only with package names.</p>
+  </div>
+  <div id="results" aria-live="polite"></div>
+</header>
+
+<section>
+  <div class="eyebrow">What it flags</div>
+  <h2>Four things AI assistants get wrong</h2>
+  <div class="grid">
+    <div class="box"><div class="num">01</div><h3>Names that do not exist</h3><p>A package an assistant made up. Installing a look-alike name is a real supply chain risk.</p></div>
+    <div class="box"><div class="num">02</div><h3>Deprecated packages</h3><p>Shows the maintainer's own deprecation note from npm, for your version and the latest.</p></div>
+    <div class="box"><div class="num">03</div><h3>Yanked or inactive</h3><p>PyPI releases that were pulled, and projects marked Inactive.</p></div>
+    <div class="box"><div class="num">04</div><h3>Major versions behind</h3><p>If you pin 16 and 19 is out, the APIs your assistant learned may have changed.</p></div>
+  </div>
+</section>
+
+<section id="agents">
+  <div class="eyebrow">For agents</div>
+  <h2>Let your coding agent check before it installs</h2>
+  <p class="sub" style="font-size:16px">A tiny MCP server with one tool, <code>check_packages</code>. It takes up to 50 npm or PyPI packages and returns flags as JSON. It is not on npm yet, so run it from a clone.</p>
+  <pre>git clone https://github.com/kumar-miskin/pkgcheck
+# MCP client config
+{ "mcpServers": { "pkgcheck": { "command": "node", "args": ["/path/to/pkgcheck/mcp.mjs"] } } }</pre>
+  <p class="sub" style="font-size:16px">Or use the CLI in CI. It exits with code 1 if anything is flagged.</p>
+  <pre>node cli.mjs package.json --json
+node cli.mjs requirements.txt</pre>
+  <p class="hint">Also see <a href="llms.txt">llms.txt</a>.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Honest limits</div>
+  <h2>What it cannot tell you</h2>
+  <ul class="limits">
+    <li>Ranges are judged by their lower bound. Open ranges like <code>&gt;=1.20</code> are not counted as behind.</li>
+    <li>"Behind" only means a newer major exists. It does not say which APIs were renamed or removed.</li>
+    <li>Deprecation notes are the maintainer's own words, shown as is.</li>
+    <li>npm and PyPI only for now.</li>
+  </ul>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>Built by <a href="https://kumar-miskin.github.io/">Kumar Miskin</a> with an AI coding agent. MIT licensed. <a href="https://github.com/kumar-miskin/pkgcheck">Source</a></span>
+  <span>If it gets something wrong, open an issue with the package name and version.</span>
+</div></footer>
+
 <script type="module">
 import {parseManifest,checkAll} from './core.js';
-const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-$('go').onclick=async()=>{try{const deps=parseManifest($('in').value);$('st').textContent='checking '+deps.length+'...';
-const r=await checkAll(deps);$('st').textContent=r.filter(x=>x.flags.length).length+' of '+r.length+' flagged';
-$('out').innerHTML=r.sort((a,b)=>b.flags.length-a.flags.length).map(x=>`<div class="r ${x.flags.length?'bad':'ok'}"><b>${esc(x.name)}</b> ${esc(x.spec)} <small>${x.eco}, latest ${esc(x.latest??'?')}</small>${x.flags.map(f=>'<br>'+esc(f)).join('')}${x.error?'<br>'+esc(x.error):''}</div>`).join('')}catch(e){$('st').textContent='Could not parse: '+e.message}};
-</script></body></html>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EX1=JSON.stringify({dependencies:{react:"^16.8.0",request:"2.88.2","left-pad":"1.3.0","reactt-fake-zzq":"1.0.0"}},null,2);
+const EX2="requests==2.31.0\npydantic==1.10.0\nnumpy>=1.20\nthisdoesnotexist-zzqq==1.0\n";
+const sev=x=>x.error?'warn':x.flags.some(f=>/NOT FOUND|DEPRECATED|deprecated|yanked/.test(f))?'bad':x.flags.length?'warn':'ok';
+let busy=false;
+async function run(){
+  if(busy)return;const text=$('in').value.trim();if(!text){$('results').innerHTML='<p class="hint">Paste a manifest or drop a file first.</p>';return}
+  let deps;try{deps=parseManifest(text)}catch(e){$('results').innerHTML='<div class="card bad"><span class="name">Could not read that</span><ul><li>'+esc(e.message)+'</li></ul></div>';return}
+  if(!deps.length){$('results').innerHTML='<p class="hint">No dependencies found.</p>';return}
+  busy=true;$('go').disabled=true;$('go').textContent='Checking '+deps.length+'...';
+  try{
+    const r=await checkAll(deps);
+    const bad=r.filter(x=>sev(x)==='bad').length,warn=r.filter(x=>sev(x)==='warn').length,ok=r.length-bad-warn;
+    r.sort((a,b)=>({bad:0,warn:1,ok:2}[sev(a)]-{bad:0,warn:1,ok:2}[sev(b)]));
+    $('results').innerHTML='<div class="sum"><b>'+r.length+' checked</b>'+(bad?'<span class="tag bad">'+bad+' problem'+(bad>1?'s':'')+'</span>':'')+(warn?'<span class="tag warn">'+warn+' to look at</span>':'')+'<span class="tag ok">'+ok+' clean</span></div>'+
+    r.map(x=>{const s=sev(x);return '<div class="card '+s+'"><span class="name">'+esc(x.name)+' <span style="color:var(--muted);font-weight:400">'+esc(x.spec)+'</span></span><span class="meta">'+x.eco+' &middot; latest '+esc(x.latest??'?')+'</span>'+((x.flags.length||x.error)?'<ul>'+[...x.flags,x.error].filter(Boolean).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'')+'</div>'}).join('');
+    $('results').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }finally{busy=false;$('go').disabled=false;$('go').textContent='Check packages'}
+}
+$('go').onclick=run;
+$('ex1').onclick=()=>{$('in').value=EX1;run()};
+$('ex2').onclick=()=>{$('in').value=EX2;run()};
+$('pick').onclick=()=>$('file').click();
+async function load(f){if(!f)return;$('in').value=await f.text();run()}
+$('file').onchange=e=>load(e.target.files[0]);
+const d=$('drop');
+['dragenter','dragover'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add('over')}));
+['dragleave','drop'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.remove('over')}));
+d.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+$('in').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}});
+$('theme').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=cur==='dark'?'light':'dark'};
+if(location.hash==='#example')$('ex1').click();
+</script>
+</body>
+</html>
