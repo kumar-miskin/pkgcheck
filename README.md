@@ -30,7 +30,6 @@ See [llms.txt](llms.txt). Use it before installing packages you suggested from m
 ## Limits
 
 - It checks existence, deprecation flags and major-version distance. It does not check whether a specific function or class exists in a version (see [apiverify](https://github.com/kumar-miskin/apiverify) for Python).
-- Version ranges are read loosely, so a "major versions behind" flag on a range like `>=1.20` can be misleading. Treat flags as prompts to look, not verdicts.
 - Early version, small tests only.
 
 Built with AI help by Kumar Miskin. MIT license. Feedback and wrong results: open an issue.
