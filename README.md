@@ -15,6 +15,14 @@ node cli.mjs requirements.txt --json
 
 Exit code is 1 if anything is flagged, 0 if not, 2 on bad usage.
 
+## MCP server (stdio, no dependencies)
+
+```
+node mcp.mjs
+```
+
+Tool: `check_packages` with a list of `{ecosystem: "npm" | "pypi", name, version?}`. Run from a clone of this repo for now. It is not published to npm.
+
 ## For agents
 
 See [llms.txt](llms.txt). Use it before installing packages you suggested from memory.

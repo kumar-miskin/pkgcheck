@@ -1,0 +1,1 @@
+{"name":"pkgcheck","version":"0.1.0","type":"module","bin":{"pkgcheck":"cli.mjs","pkgcheck-mcp":"mcp.mjs"},"license":"MIT","description":"Check npm/PyPI dependencies for hallucinated names, deprecation and major-version drift. Browser, CLI and MCP."}
