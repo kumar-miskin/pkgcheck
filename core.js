@@ -23,7 +23,9 @@ export function parseManifest(text) {
   return out;
 }
 function pinned(spec) {
-  const m = String(spec).match(/(?:==|=|\^|~|~=|>=|^)\s*v?(\d+(?:\.\d+){0,2}[^\s,]*)/);
+  // Only real pins/caps count. Open ranges (>=, >, <) accept newer versions, so "behind" is meaningless.
+  if (/^\s*[<>]/.test(spec) || /,/.test(spec) || /\*|\bx\b|\|\|/.test(spec)) return null;
+  const m = String(spec).match(/^\s*(?:===?|=|\^|~=|~)?\s*v?(\d+(?:\.\d+){0,2}[^\s,]*)\s*$/);
   return m ? m[1] : null;
 }
 async function getJson(url, f) {
