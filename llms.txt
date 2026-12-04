@@ -1,0 +1,6 @@
+# pkgcheck
+> Checks whether npm/PyPI dependencies exist, are deprecated, or are major versions behind. Static, client-side, no auth.
+Use before installing packages you (an AI agent) suggested from memory.
+- CLI: node cli.mjs <package.json|requirements.txt> --json  (exit code 1 if anything flagged)
+- Flags: NOT FOUND (possible hallucinated name), deprecated, yanked, inactive, N major versions behind.
+- Data source: registry.npmjs.org and pypi.org public JSON APIs.
