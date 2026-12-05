@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kumar-miskin/pkgcheck",
+  "title": "pkgcheck",
+  "description": "Check that npm and PyPI packages exist and are not deprecated, yanked or major versions behind.",
+  "version": "0.1.0",
+  "websiteUrl": "https://kumar-miskin.github.io/pkgcheck/",
+  "repository": { "url": "https://github.com/kumar-miskin/pkgcheck", "source": "github" },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/kumar-miskin/pkgcheck/releases/download/v0.1.0/pkgcheck.mcpb",
+      "version": "0.1.0",
+      "fileSha256": "4dbf520b3b8d22aa976ab9d069e210602484caddd2e8ea9e04877f8c38ebcb7f",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
