@@ -1,5 +1,7 @@
 # pkgcheck
 
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/kumar-miskin/pkgcheck)
+
 Paste a `package.json` or `requirements.txt` and see which dependencies look wrong: names that do not exist on npm or PyPI (possible hallucinated or typosquatted names), deprecated or yanked versions, inactive PyPI projects, and versions several majors behind the latest.
 
 Live page: https://kumar-miskin.github.io/pkgcheck/
